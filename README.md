@@ -39,7 +39,15 @@ Everything stays on your Mac. The AI tab reads session names, status and token c
 
 ## Build
 
-You need Xcode 27. `./package.sh` builds the app and makes a `.dmg` in `dist/`. The tests are in `Tests/`.
+You need Xcode 27.
+
+- `./test.sh` runs the tests
+- `./build.sh` builds the app into `dist/`, and `./build.sh --install` also puts it in Applications
+- `./package.sh` makes a `.dmg` to share, from a git copy with everything committed
+
+## Customize it with an AI agent
+
+Open this folder in Claude Code, Codex, Cursor or another coding agent and say what you want, for example "make the Sound tab open first" or "add a tab with a timer". [AGENTS.md](AGENTS.md) tells the agent where things are, how to test and what to be careful with.
 
 ## License
 
