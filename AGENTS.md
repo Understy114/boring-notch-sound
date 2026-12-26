@@ -11,6 +11,7 @@ The person you are helping probably wants to change how their own copy looks or 
 | `./test.sh` | Runs the logic tests. The last line is `ALL PASSED` or the number that failed |
 | `./build.sh` | Builds `dist/Boring Notch Sound.app`. On failure it prints the errors, and the full log is `dist/build.log` |
 | `./build.sh --install` | Builds, then replaces the copy in `/Applications` and opens it. Ask the user first |
+| `./make-signing-key.sh` | Creates a signing key once, so new builds keep their permissions |
 | `./package.sh` | Makes a `.dmg` to share. Needs a git copy with everything committed |
 
 You need Xcode 27 and a Mac with Apple silicon. The first build downloads Swift packages, so it needs internet and takes longer. If Xcode isn't at `/Applications/Xcode.app`, set `DEVELOPER_DIR`.
@@ -95,5 +96,5 @@ The notch opens to 640 by 190 points, and the header uses part of that height. D
 - **`Tests/battery-check.sh` and `Tests/battery-live.py`.** They change how the real Mac charges. Don't run them unless the user asks.
 - **Privacy.** The AI tab reads session names, status and token counts, and never shows or keeps chat text. The clipboard stays in memory and skips passwords from password managers. Keep both that way unless the user asks for something else.
 - **The bundle ID.** `local.boringnotch.sound` appears in the Xcode project, `XPCHelperClient.swift` and `build.sh`. If you change it, change all of them, or the helper won't connect. Saved settings and permissions start over.
-- **Permissions.** The app isn't signed with a paid Apple account, so macOS may ask for Accessibility again after a new build.
+- **Permissions.** macOS ties permissions to the app's signature. Without a signing key, every new build counts as a new app and macOS asks again. `./make-signing-key.sh` creates a free key on this Mac, and `./build.sh` then uses it for every build. Ask the user before running it. Never commit the key.
 - **The license.** Anyone who gets a changed copy must also get its source code under GPL-3.0. Keep `LICENSE` and `THIRD_PARTY_LICENSES`. `./package.sh` puts the source in the `.dmg`.

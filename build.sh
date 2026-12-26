@@ -9,7 +9,12 @@ name="Boring Notch Sound"
 id=local.boringnotch.sound
 derived=${DERIVED_DATA:-dist/build}
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+searched=()
+cleanup() {
+    rm -rf "$work"
+    [ ${#searched[@]} -eq 0 ] || security list-keychains -d user -s "${searched[@]}"
+}
+trap cleanup EXIT
 mkdir -p dist BatteryDaemon/build
 
 xcrun swiftc -O -swift-version 5 -target arm64-apple-macos14.2 BatteryDaemon/main.swift Shared/BatteryPolicy.swift Shared/BatteryReader.swift -o BatteryDaemon/build/battery-helper
@@ -27,11 +32,27 @@ cp BatteryDaemon/build/battery-helper "$helper/build/"
 strip -S "$helper/build/battery-helper" 2>/dev/null
 codesign --force --sign - "$helper/build/battery-helper" 2>/dev/null
 # Adding files breaks the seal, so sign the outside again and keep the app's own permissions.
-codesign --force --sign - --preserve-metadata=identifier,entitlements,flags "$app" 2>/dev/null
+# With a key from make-signing-key.sh, macOS sees every build as the same app and keeps its permissions.
+identity=-
+options=()
+label="Boring Notch Sound signing"
+keychain="$HOME/Library/Keychains/boring-notch-signing.keychain-db"
+if [ -e "$keychain" ]; then
+    security unlock-keychain -p "$(security find-generic-password -s "$label" -w)" "$keychain"
+    identity=$(security find-certificate -c "$label" -Z "$keychain" | awk '/SHA-1/ {print $3}')
+    options=(--keychain "$keychain" --timestamp=none)
+    # codesign only finds keys in the search list, so add ours until this script ends.
+    while IFS= read -r line; do searched+=("$line"); done < <(security list-keychains -d user | sed -E 's/^ *"(.*)"$/\1/')
+    security list-keychains -d user -s "${searched[@]}" "$keychain"
+fi
+sign() { codesign --force --sign "$identity" ${options[@]+"${options[@]}"} --preserve-metadata=identifier,entitlements,flags "$1" 2> "$work/sign.log" || { cat "$work/sign.log"; exit 1; }; }
+sign "$app/Contents/XPCServices/BoringNotchXPCHelper.xpc"
+sign "$app"
 codesign --verify --deep --strict "$app"
 rm -rf "dist/$name.app"
 ditto "$app" "dist/$name.app"
 echo "Built dist/$name.app"
+[ "$identity" != - ] || echo "Not signed with a key, so macOS will ask for permissions again. Run ./make-signing-key.sh once to avoid that."
 
 [ "${1:-}" = --install ] || exit 0
 target="/Applications/$name.app"
