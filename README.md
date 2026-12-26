@@ -1,3 +1,5 @@
+<img src="Design/icon.png" width="128" alt="App icon: a glowing sound wave under a black notch">
+
 # Boring Notch Sound
 
 A modified version of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam, changed in December 2026. It keeps the original music, calendar and shelf features and adds these tabs:

@@ -53,6 +53,7 @@ To add a helper call, edit all four:
 | Tabs in another order, or one removed | The `tabs` list in `boringNotch/components/Tabs/TabSelectionView.swift` |
 | Another tab icon | `icon` in the same list. Names come from Apple's SF Symbols |
 | A bigger or smaller open notch | `openNotchSize` in `boringNotch/sizing/matters.swift`. Check every tab afterwards |
+| Another app icon | Draw it in `Design/icon.swift`, then replace the images in `AppIcon.appiconset` and `logo2.imageset`, both in `boringNotch/Assets.xcassets` |
 | Accent color | Already in the app's Settings, no code needed |
 | Different alert limits | The constants at the top of `ExtraTabs/AlertPolicy.swift` |
 | Session alerts for shorter or longer work | `shortest` in `ExtraTabs/SessionPolicy.swift` |

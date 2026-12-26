@@ -39,3 +39,12 @@ T
 rm -f "dist/$name $version.dmg"
 hdiutil create -quiet -volname "$name" -srcfolder "$work/disk" -format UDZO "dist/$name $version.dmg"
 echo "dist/$name $version.dmg"
+
+# The same contents as a zip, for sending straight to someone.
+folder="$work/$name $version"
+zip="$PWD/dist/${name// /-}-$version.zip"
+mv "$work/disk" "$folder"
+rm "$folder/Applications"
+rm -f "$zip"
+ditto -c -k --norsrc --keepParent "$folder" "$zip"
+echo "$zip"
