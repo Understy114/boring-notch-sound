@@ -16,8 +16,12 @@ struct TabButton: View {
     var body: some View {
         Button(action: onClick) {
             Image(systemName: icon)
-                .padding(.horizontal, 15)
+                .font(.system(size: 12))
+                // Seven of these have to fit beside the notch.
+                .frame(width: 26, height: 26)
                 .contentShape(Capsule())
+                .help(label)
+                .accessibilityLabel(label)
         }
         .buttonStyle(PlainButtonStyle())
     }

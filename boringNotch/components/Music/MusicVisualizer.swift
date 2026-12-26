@@ -10,9 +10,8 @@ import SwiftUI
 
 class AudioSpectrum: NSView {
     private var barLayers: [CAShapeLayer] = []
-    private var barScales: [CGFloat] = []
     private var isPlaying: Bool = true
-    private var animationTimer: Timer?
+    private var isAnimating = false
     
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -49,48 +48,48 @@ class AudioSpectrum: NSView {
                                     yRadius: barWidth / 2)
             barLayer.path = path.cgPath
             barLayers.append(barLayer)
-            barScales.append(0.35)
+            barLayer.transform = CATransform3DMakeScale(1, 0.35, 1)
             layer?.addSublayer(barLayer)
         }
     }
     
+    /// Each bar gets one long looping animation, so the app does no work while music plays.
     private func startAnimating() {
-        guard animationTimer == nil else { return }
-        animationTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
-            self?.updateBars()
-        }
+        guard !isAnimating else { return }
+        isAnimating = true
+        addAnimations()
     }
-    
-    private func stopAnimating() {
-        animationTimer?.invalidate()
-        animationTimer = nil
-        resetBars()
+
+    /// Moving to another window can drop running animations, so add them again.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil, isAnimating { addAnimations() }
     }
-    
-    private func updateBars() {
-        for (i, barLayer) in barLayers.enumerated() {
-            let currentScale = barScales[i]
-            let targetScale = CGFloat.random(in: 0.35 ... 1.0)
-            barScales[i] = targetScale
-            let animation = CABasicAnimation(keyPath: "transform.scale.y")
-            animation.fromValue = currentScale
-            animation.toValue = targetScale
-            animation.duration = 0.3
-            animation.autoreverses = true
-            animation.fillMode = .forwards
+
+    private func addAnimations() {
+        for barLayer in barLayers {
+            var scales = (0 ..< 24).map { _ in CGFloat.random(in: 0.35 ... 1.0) }
+            scales.append(scales[0])
+            let animation = CAKeyframeAnimation(keyPath: "transform.scale.y")
+            animation.values = scales
+            animation.duration = 0.3 * Double(scales.count - 1)
+            animation.repeatCount = .infinity
             animation.isRemovedOnCompletion = false
-            if #available(macOS 13.0, *) {
-                animation.preferredFrameRateRange = CAFrameRateRange(minimum: 24, maximum: 24, preferred: 24)
-            }
+            animation.preferredFrameRateRange = CAFrameRateRange(minimum: 12, maximum: 24, preferred: 15)
             barLayer.add(animation, forKey: "scaleY")
         }
     }
-    
+
+    private func stopAnimating() {
+        guard isAnimating else { return }
+        isAnimating = false
+        resetBars()
+    }
+
     private func resetBars() {
-        for (i, barLayer) in barLayers.enumerated() {
+        for barLayer in barLayers {
             barLayer.removeAllAnimations()
             barLayer.transform = CATransform3DMakeScale(1, 0.35, 1)
-            barScales[i] = 0.35
         }
     }
     

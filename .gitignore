@@ -53,3 +53,7 @@ build/
 *.xcarchive
 *.dSYM
 
+BatteryDaemon/build/
+dist/
+.omc/
+docs/superpowers/

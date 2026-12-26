@@ -15,11 +15,16 @@ import SwiftUI
 struct MusicPlayerView: View {
     @EnvironmentObject var vm: BoringViewModel
     let albumArtNamespace: Namespace.ID
+    /// True when the player only has half of the notch.
+    var compact = false
 
     var body: some View {
         HStack {
-            AlbumArtView(vm: vm, albumArtNamespace: albumArtNamespace).padding(.all, 5)
-            MusicControlsView().drawingGroup().compositingGroup()
+            AlbumArtView(vm: vm, albumArtNamespace: albumArtNamespace)
+                .frame(maxWidth: compact ? 92 : nil)
+                .padding(.all, 5)
+            MusicControlsView(compact: compact).drawingGroup().compositingGroup()
+                .overlay(alignment: .bottomTrailing) { OutputButton().padding(.bottom, 5) }
         }
     }
 }
@@ -154,6 +159,7 @@ struct AlbumArtView: View {
 }
 
 struct MusicControlsView: View {
+    var compact = false
     @ObservedObject var musicManager = MusicManager.shared
         @EnvironmentObject var vm: BoringViewModel
         @ObservedObject var webcamManager = WebcamManager.shared
@@ -234,7 +240,7 @@ struct MusicControlsView: View {
     }
 
     private var musicSlider: some View {
-        TimelineView(.animation(minimumInterval: musicManager.playbackRate > 0 ? 0.1 : nil)) { timeline in
+        TimelineView(.animation(minimumInterval: musicManager.playbackRate > 0 ? 0.5 : nil)) { timeline in
             MusicSliderView(
                 sliderValue: $sliderValue,
                 duration: $musicManager.songDuration,
@@ -263,6 +269,8 @@ struct MusicControlsView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)
+        // Leaves room for the speaker button.
+        .padding(.trailing, compact ? 32 : 0)
     }
 
     private var activeSlots: [MusicControlButton] {
@@ -274,7 +282,7 @@ struct MusicControlsView: View {
         let result = Array(padded.prefix(sanitizedLimit))
         // If calendar and camera are both visible alongside music, hide the edge slots
         let shouldHideEdges = Defaults[.showCalendar] && Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
-        if shouldHideEdges && result.count >= 5 {
+        if (shouldHideEdges || compact) && result.count >= 5 {
             return Array(result.dropFirst().dropLast())
         }
 
@@ -478,9 +486,17 @@ struct NotchHomeView: View {
         Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
     }
 
+    /// The calendar and mirror take the right side when they're turned on.
+    private var showTaskManager: Bool { !Defaults[.showCalendar] && !shouldShowCamera }
+
     private var mainContent: some View {
         HStack(alignment: .top, spacing: (shouldShowCamera && Defaults[.showCalendar]) ? 10 : 15) {
-            MusicPlayerView(albumArtNamespace: albumArtNamespace)
+            MusicPlayerView(albumArtNamespace: albumArtNamespace, compact: showTaskManager)
+                .frame(maxWidth: .infinity)
+
+            if showTaskManager {
+                TaskManagerView().frame(maxWidth: .infinity)
+            }
 
             if Defaults[.showCalendar] {
                 CalendarView()

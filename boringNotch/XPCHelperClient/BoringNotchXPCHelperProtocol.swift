@@ -20,5 +20,17 @@ import Foundation
     func isScreenBrightnessAvailable(with reply: @escaping (Bool) -> Void)
     func currentScreenBrightness(with reply: @escaping (NSNumber?) -> Void)
     func setScreenBrightness(_ value: Float, with reply: @escaping (Bool) -> Void)
+    // Task manager readings: an encoded StatsSnapshot
+    func readStats(with reply: @escaping (Data?) -> Void)
+    // Battery tab: an encoded BatterySnapshot, and an encoded BatteryConfig to save
+    func readBattery(with reply: @escaping (Data?) -> Void)
+    func writeBatteryConfig(_ data: Data, with reply: @escaping (Bool) -> Void)
+    // Asks for an administrator password and installs the battery helper. Replies with a problem, or nil when it worked
+    func installBatteryHelper(with reply: @escaping (String?) -> Void)
+    // Clipboard tab: presses Command-V, if macOS allows it
+    func paste(with reply: @escaping (Bool) -> Void)
+    // AI tab readings: an encoded AISnapshot
+    func readSessions(with reply: @escaping (Data?) -> Void)
+    func readAI(includeUsage: Bool, with reply: @escaping (Data?) -> Void)
 }
 

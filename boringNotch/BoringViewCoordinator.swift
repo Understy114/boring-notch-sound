@@ -50,7 +50,17 @@ struct ExpandedItem {
 class BoringViewCoordinator: ObservableObject {
     static let shared = BoringViewCoordinator()
 
-    @Published var currentView: NotchViews = .home
+    @Published var currentView: NotchViews = .home {
+        // The mirror isn't remembered, so hovering over the notch never turns the camera on.
+        didSet { if currentView != .mirror, currentView != oldValue { lastTab = currentView } }
+    }
+    @AppStorage("lastTab") private var lastTab: NotchViews = .home
+
+    func returnToLastTab() {
+        let tab = lastTab == .shelf && !Defaults[.boringShelf] ? .home : lastTab
+        if currentView != tab { currentView = tab }
+    }
+
     private var sneakPeekDispatch: DispatchWorkItem?
     private var expandingViewDispatch: DispatchWorkItem?
     private var hudEnableTask: Task<Void, Never>?
@@ -101,6 +111,8 @@ class BoringViewCoordinator: ObservableObject {
     private var hudReplacementCancellable: AnyCancellable?
 
     private init() {
+        if openLastTabByDefault { returnToLastTab() }
+
         // Perform migration from name-based to UUID-based storage
         if preferredScreenUUID == nil, let legacyName = legacyPreferredScreenName {
             // Try to find screen by name and migrate to UUID

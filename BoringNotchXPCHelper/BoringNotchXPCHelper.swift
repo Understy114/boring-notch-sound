@@ -11,9 +11,44 @@ import IOKit
 import CoreGraphics
 
 class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
+
+    @objc func readBattery(with reply: @escaping (Data?) -> Void) {
+        reply(try? PropertyListEncoder.binary.encode(BatteryBridge.read()))
+    }
+
+    @objc func writeBatteryConfig(_ data: Data, with reply: @escaping (Bool) -> Void) {
+        reply(BatteryBridge.write(data))
+    }
+
+    /// Only the status of running Claude sessions: an encoded list of AISnapshot.Item.
+    @objc func readSessions(with reply: @escaping (Data?) -> Void) {
+        reply(try? PropertyListEncoder.binary.encode(AIReader.sessions()))
+    }
+
+    @objc func readAI(includeUsage: Bool, with reply: @escaping (Data?) -> Void) {
+        reply(try? PropertyListEncoder.binary.encode(AIReader.read(includeUsage: includeUsage)))
+    }
+
+    @objc func readStats(with reply: @escaping (Data?) -> Void) {
+        reply(try? PropertyListEncoder.binary.encode(StatsReader.read()))
+    }
     
     @objc func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void) {
         reply(AXIsProcessTrusted())
+    }
+
+    @objc func installBatteryHelper(with reply: @escaping (String?) -> Void) {
+        DispatchQueue.global().async { reply(BatteryBridge.install()) }
+    }
+
+    @objc func paste(with reply: @escaping (Bool) -> Void) {
+        guard AXIsProcessTrusted(), let source = CGEventSource(stateID: .combinedSessionState) else { reply(false); return }
+        for down in [true, false] {
+            let key = CGEvent(keyboardEventSource: source, virtualKey: 9, keyDown: down) // V
+            key?.flags = .maskCommand
+            key?.post(tap: .cghidEventTap)
+        }
+        reply(true)
     }
 
     @objc func requestAccessibilityAuthorization() {

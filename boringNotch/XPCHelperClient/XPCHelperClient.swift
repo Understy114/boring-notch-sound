@@ -5,7 +5,7 @@ import AsyncXPCConnection
 final class XPCHelperClient {
     nonisolated static let shared = XPCHelperClient()
     
-    private let serviceName = "theboringteam.boringnotch.BoringNotchXPCHelper"
+    private let serviceName = "local.boringnotch.sound.BoringNotchXPCHelper"
     
     private var remoteService: RemoteXPCService<BoringNotchXPCHelperProtocol>?
     private var connection: NSXPCConnection?
@@ -69,6 +69,65 @@ final class XPCHelperClient {
         )
     }
     
+    // MARK: - Task manager
+
+    nonisolated func readStats() async -> StatsSnapshot? {
+        let service = await MainActor.run { ensureRemoteService() }
+        let data: Data? = try? await service.withContinuation { service, continuation in
+            service.readStats { continuation.resume(returning: $0) }
+        }
+        return data.flatMap { try? PropertyListDecoder().decode(StatsSnapshot.self, from: $0) }
+    }
+
+    nonisolated func readAI(includeUsage: Bool) async -> AISnapshot? {
+        let service = await MainActor.run { ensureRemoteService() }
+        let data: Data? = try? await service.withContinuation { service, continuation in
+            service.readAI(includeUsage: includeUsage) { continuation.resume(returning: $0) }
+        }
+        return data.flatMap { try? PropertyListDecoder().decode(AISnapshot.self, from: $0) }
+    }
+
+    nonisolated func readSessions() async -> [AISnapshot.Item]? {
+        let service = await MainActor.run { ensureRemoteService() }
+        let data: Data? = try? await service.withContinuation { service, continuation in
+            service.readSessions { continuation.resume(returning: $0) }
+        }
+        return data.flatMap { try? PropertyListDecoder().decode([AISnapshot.Item].self, from: $0) }
+    }
+
+    nonisolated func readBattery() async -> BatterySnapshot? {
+        let service = await MainActor.run { ensureRemoteService() }
+        let data: Data? = try? await service.withContinuation { service, continuation in
+            service.readBattery { continuation.resume(returning: $0) }
+        }
+        return data.flatMap { try? PropertyListDecoder().decode(BatterySnapshot.self, from: $0) }
+    }
+
+    nonisolated func writeBatteryConfig(_ config: BatteryConfig) async -> Bool {
+        guard let data = try? PropertyListEncoder().encode(config) else { return false }
+        let service = await MainActor.run { ensureRemoteService() }
+        return (try? await service.withContinuation { service, continuation in
+            service.writeBatteryConfig(data) { continuation.resume(returning: $0) }
+        }) ?? false
+    }
+
+    /// Nil when it worked, otherwise what went wrong.
+    nonisolated func installBatteryHelper() async -> String? {
+        let service = await MainActor.run { ensureRemoteService() }
+        do {
+            return try await service.withContinuation { service, continuation in
+                service.installBatteryHelper { continuation.resume(returning: $0) }
+            }
+        } catch { return "Setup didn't finish" }
+    }
+
+    nonisolated func paste() async -> Bool {
+        let service = await MainActor.run { ensureRemoteService() }
+        return (try? await service.withContinuation { service, continuation in
+            service.paste { continuation.resume(returning: $0) }
+        }) ?? false
+    }
+
     // MARK: - Accessibility
     
     nonisolated func requestAccessibilityAuthorization() {

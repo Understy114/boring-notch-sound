@@ -19,6 +19,8 @@ struct ContentView: View {
     @ObservedObject var webcamManager = WebcamManager.shared
 
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject private var alerts = SmartAlerts.shared
+    @AppStorage("batteryPage") private var batteryPage = "Power"
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
@@ -223,6 +225,12 @@ struct ContentView: View {
         .animation(.smooth, value: gestureProgress)
         .background(dragDetector)
         .environmentObject(vm)
+        .onChange(of: coordinator.currentView) { _, view in
+            guard vm.notchState == .open else { return }
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.8)) {
+                vm.notchSize = openSize(for: view, screenUUID: vm.screenUUID)
+            }
+        }
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 
@@ -266,7 +274,10 @@ struct ContentView: View {
                     .padding(.top, 40)
                     Spacer()
                 } else {
-                    if coordinator.expandingView.type == .battery && coordinator.expandingView.show
+                    if let alert = alerts.current, vm.notchState == .closed, !vm.hideOnClosed {
+                        SmartAlertView(alert: alert, notch: .init(width: vm.closedNotchSize.width, height: vm.effectiveClosedNotchHeight))
+                            .transition(.opacity)
+                    } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
                     {
                         HStack(spacing: 0) {
@@ -358,6 +369,16 @@ struct ContentView: View {
                         NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         ShelfView()
+                    case .sound:
+                        SoundView()
+                    case .ai:
+                        AIView()
+                    case .battery:
+                        BatteryTabView()
+                    case .clipboard:
+                        ClipboardView()
+                    case .mirror:
+                        MirrorView()
                     }
                 }
                 .transition(
@@ -514,6 +535,15 @@ struct ContentView: View {
     private func doOpen() {
         withAnimation(animationSpring) {
             vm.open()
+            // Opening the notch from an alert goes to the page that explains it.
+            if let alert = alerts.current {
+                switch alert.kind {
+                case .app: batteryPage = "Apps"; coordinator.currentView = .battery
+                case .heat, .charger: batteryPage = "Power"; coordinator.currentView = .battery
+                case .session: coordinator.currentView = .ai
+                }
+                alerts.dismiss()
+            }
         }
     }
 
@@ -534,6 +564,8 @@ struct ContentView: View {
             guard vm.notchState == .closed,
                   !coordinator.sneakPeek.show,
                   Defaults[.openNotchOnHover] else { return }
+            // Pointing at a session's alert mustn't open the notch, or there'd be nothing left to click.
+            if case .session = alerts.current?.kind { return }
             
             hoverTask = Task {
                 try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))

@@ -14,7 +14,14 @@ let batterySneakSize: CGSize = .init(width: 160, height: 1)
 
 let shadowPadding: CGFloat = 20
 let openNotchSize: CGSize = .init(width: 640, height: 190)
-let windowSize: CGSize = .init(width: openNotchSize.width, height: openNotchSize.height + shadowPadding)
+/// Tall enough for the Mirror tab, which extends the notch into a square. The unused part is invisible and lets clicks through.
+let windowSize: CGSize = .init(width: openNotchSize.width, height: openNotchSize.width + shadowPadding)
+
+@MainActor func openSize(for view: NotchViews, screenUUID: String?) -> CGSize {
+    guard view == .mirror else { return openNotchSize }
+    let screenHeight = getScreenFrame(screenUUID)?.height ?? 900
+    return .init(width: openNotchSize.width, height: max(openNotchSize.height, min(openNotchSize.width, screenHeight - 60)))
+}
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 
 enum MusicPlayerImageSizes {
