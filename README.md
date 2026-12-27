@@ -1,8 +1,8 @@
 <img src="Design/icon.png" width="128" alt="App icon: a glowing sound wave under a black notch">
 
-# Boring Notch Sound
+# Om's MacBook Notch
 
-A modified version of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam, changed in December 2026. It keeps the original music, calendar and shelf features and adds these tabs:
+A modified version of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam, changed in December 2026. Versions before 3.1 were called Boring Notch Sound. It keeps the original music, calendar and shelf features and adds these tabs:
 
 - Home: now playing beside a task manager you can sort by processor, memory or power
 - Sound: a volume slider for each app, plus speakers and Bluetooth devices
@@ -30,7 +30,7 @@ macOS asks for other permissions (audio, Bluetooth, calendar, camera) when a fea
 If you set up battery control, run this first. It removes the helper and puts your earlier charge limit back:
 
 ```bash
-sudo bash "/Applications/Boring Notch Sound.app/Contents/Resources/BatteryHelper/install.sh" --remove
+sudo bash "/Applications/Om's MacBook Notch.app/Contents/Resources/BatteryHelper/install.sh" --remove
 ```
 
 Then quit the app and move it to the Trash.

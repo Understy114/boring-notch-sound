@@ -1,6 +1,6 @@
 # Guide for AI agents
 
-Boring Notch Sound is a macOS app in Swift and SwiftUI. It lives in the MacBook notch and opens when the user points at it. It is a modified copy of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) (GPL-3.0).
+Om's MacBook Notch is a macOS app in Swift and SwiftUI. It lives in the MacBook notch and opens when the user points at it. It is a modified copy of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) (GPL-3.0).
 
 The person you are helping probably wants to change how their own copy looks or works, and may not write code. Explain results in plain words and offer to install the build for them.
 
@@ -9,7 +9,7 @@ The person you are helping probably wants to change how their own copy looks or 
 | Command | What it does |
 |---|---|
 | `./test.sh` | Runs the logic tests. The last line is `ALL PASSED` or the number that failed |
-| `./build.sh` | Builds `dist/Boring Notch Sound.app`. On failure it prints the errors, and the full log is `dist/build.log` |
+| `./build.sh` | Builds `dist/Om's MacBook Notch.app`. On failure it prints the errors, and the full log is `dist/build.log` |
 | `./build.sh --install` | Builds, then replaces the copy in `/Applications` and opens it. Ask the user first |
 | `./make-signing-key.sh` | Creates a signing key once, so new builds keep their permissions |
 | `./package.sh` | Makes a `.dmg` to share. Needs a git copy with everything committed |
@@ -54,6 +54,7 @@ To add a helper call, edit all four:
 | Tabs in another order, or one removed | The `tabs` list in `boringNotch/components/Tabs/TabSelectionView.swift` |
 | Another tab icon | `icon` in the same list. Names come from Apple's SF Symbols |
 | A bigger or smaller open notch | `openNotchSize` in `boringNotch/sizing/matters.swift`. Check every tab afterwards |
+| Another app name | `PRODUCT_NAME` and `INFOPLIST_KEY_CFBundleDisplayName` in `boringNotch.xcodeproj/project.pbxproj`, `name` in `build.sh` and `package.sh`, `file` in `package.sh`, and the password prompt in `BatteryBridge.swift`. The app's own screens use `appName`. Leave the bundle ID alone and settings and permissions carry over |
 | Another app icon | Draw it in `Design/icon.swift`, then replace the images in `AppIcon.appiconset` and `logo2.imageset`, both in `boringNotch/Assets.xcassets` |
 | Accent color | Already in the app's Settings, no code needed |
 | Different alert limits | The constants at the top of `ExtraTabs/AlertPolicy.swift` |

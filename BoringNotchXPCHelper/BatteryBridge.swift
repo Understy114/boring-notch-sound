@@ -29,7 +29,7 @@ enum BatteryBridge {
         guard FileManager.default.fileExists(atPath: script) else { return "This copy of the app doesn't include the battery helper" }
         let process = Process(), output = Pipe()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = ["-e", "on run argv", "-e", installCommand + " with prompt \"Boring Notch Sound wants to install its battery helper, which controls charging.\" with administrator privileges",
+        process.arguments = ["-e", "on run argv", "-e", installCommand + " with prompt \"Om's MacBook Notch wants to install its battery helper, which controls charging.\" with administrator privileges",
                              "-e", "end run", "\(getuid())", script]
         process.standardOutput = output
         process.standardError = output

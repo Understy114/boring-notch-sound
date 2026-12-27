@@ -1,11 +1,11 @@
 #!/bin/bash
 # Builds the app with its battery helper inside.
-#   ./build.sh            makes "dist/Boring Notch Sound.app"
+#   ./build.sh            makes "dist/Om's MacBook Notch.app"
 #   ./build.sh --install  also quits the running copy, replaces the one in /Applications and opens it
 set -euo pipefail
 cd "$(dirname "$0")"
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
-name="Boring Notch Sound"
+name="Om's MacBook Notch"
 id=local.boringnotch.sound
 derived=${DERIVED_DATA:-dist/build}
 work=$(mktemp -d)

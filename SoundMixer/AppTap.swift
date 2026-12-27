@@ -6,7 +6,7 @@ import Foundation
 /// The app stays silent for as long as this object exists, even before `start()`, so an app
 /// with a saved low level never gets a burst of full volume. macOS removes the tap if we exit.
 final class AppTap {
-    static let deviceName = "Boring Notch Sound"
+    static let deviceName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Notch volume"
 
     let processes: [AudioObjectID]
     let outputUID: String
